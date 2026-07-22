@@ -143,6 +143,7 @@ def after_model_callback(
         result = _scanner.sync_scan(
             ai_profile=_ai_profile,
             content=Content(response=response_text),
+            session_id = callback_context.session.id,
             metadata=Metadata(
             app_name=f"{AIRS_APPNAME}-{callback_context.agent_name}",
             ai_model=LlmRequest.model,
@@ -155,6 +156,8 @@ def after_model_callback(
             "action":   result.action,
             "category": result.category,
             "scan_id":  result.scan_id,
+            "session_id": result.session_id,
+            "response_detected": result.response_detected.to_dict() if result.response_detected else None,
         }
 
         if result.action == "block":
@@ -163,6 +166,11 @@ def after_model_callback(
                 f"category={result.category} scan_id={result.scan_id}"
             )
             return _blocked_response(result.category)
+        else:
+            logger.warning(
+                f"AIRS allowed response | agent={callback_context.agent_name}"
+                f"category={result.category} scan_id={result.scan_id}"
+            )
 
     except Exception as e:
         logger.error(f"AIRS after_model_callback error: {e}")
