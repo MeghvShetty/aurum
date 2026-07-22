@@ -146,7 +146,7 @@ def after_model_callback(
             session_id = callback_context.session.id,
             metadata=Metadata(
             app_name=f"{AIRS_APPNAME}-{callback_context.agent_name}",
-            ai_model=LlmRequest.model,
+            #ai_model=callback_context.state.get("_airs_model_name","unknown"),
             app_user=callback_context.state.get("user_id", "demo-user"),
     ),
         )
