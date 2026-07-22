@@ -87,9 +87,10 @@ def before_model_callback(
         result = _scanner.sync_scan(
             ai_profile=_ai_profile,
             content=Content(prompt=prompt_text),
+            session_id=callback_context.session.id,
             metadata= Metadata(
-                app_name=AIRS_APPNAME,
-                ai_model=os.getenv("MODEL", "gemini-2.5-pro"),
+                app_name=f"{AIRS_APPNAME}-{callback_context.agent_name}",
+                ai_model=llm_request.model,
                 app_user=callback_context.state.get("user_id", "demo-user"),
             ),
         )
@@ -100,6 +101,8 @@ def before_model_callback(
             "action":   result.action,
             "category": result.category,
             "scan_id":  result.scan_id,
+            "session_id": result.session_id,
+            "prompt_detected": result.prompt_detected.to_dict() if result.prompt_detected else None,
         }
 
         if result.action == "block":
@@ -108,6 +111,11 @@ def before_model_callback(
                 f"category={result.category} scan_id={result.scan_id}"
             )
             return _blocked_response(result.category)
+        else:
+            logger.warning(
+                f"AIRS allowed prompt | agent={callback_context.agent_name}"
+                f"category={result.category} scan_id={result.scan_id}"
+            )
 
     except Exception as e:
         # Fail-closed — do not allow unscanned content through
@@ -136,8 +144,8 @@ def after_model_callback(
             ai_profile=_ai_profile,
             content=Content(response=response_text),
             metadata=Metadata(
-            app_name=AIRS_APPNAME,
-            ai_model=os.getenv("MODEL", "gemini-2.5-pro"),
+            app_name=f"{AIRS_APPNAME}-{callback_context.agent_name}",
+            ai_model=LlmRequest.model,
             app_user=callback_context.state.get("user_id", "demo-user"),
     ),
         )
