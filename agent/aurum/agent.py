@@ -1,10 +1,20 @@
 from google.adk.agents import LlmAgent
 from google.adk.tools import google_search
 from google.adk.tools.agent_tool import AgentTool
+import litellm
+# Custom packages
 from aurum.utils.instruction_loader import load_instruction_from_file 
 from aurum.utils.airs_callbacks import before_model_callback, after_model_callback
 
-MODEL = "gemini-2.5-pro"
+litellm.ssl_verify = False
+
+MODEL = LiteLlm(
+    model = ""
+    api_base=
+    api_key=
+)
+
+#MODEL = "gemini-2.5-pro"
 
 
 # Sub Agent 1 : Porfolio RAG Agent
