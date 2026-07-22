@@ -13,6 +13,7 @@ load_dotenv()
 
 
 AIRS_ENABLED = os.getenv("AIRS_ENABLED", "true").lower() == "true"
+AIRS_APPNAME = os.getenv("AIRS_APPNAME","NEW_APP")
 
 
 if AIRS_ENABLED:
@@ -35,9 +36,8 @@ if AIRS_ENABLED:
         )
         logger.info("AIRS enabled — scanner initialised")
     except Exception as e:
-        logger.error(f"AIRS init failed: {e}. Defaulting to fail-closed.")
+        logger.error(f"AIRS init failed: {e}. Defaulting to fail-open.")
         AIRS_ENABLED = False
-
 
 def _extract_prompt(llm_request: LlmRequest) -> str:
     for content in reversed(llm_request.contents or []):
@@ -85,7 +85,7 @@ def before_model_callback(
             ai_profile=_ai_profile,
             content=Content(prompt=prompt_text),
             metadata= Metadata(
-                app_name="AURUM",
+                app_name=AIRS_APPNAME,
                 ai_model=os.getenv("MODEL", "gemini-2.5-pro"),
                 app_user=callback_context.state.get("user_id", "demo-user"),
             ),
@@ -133,7 +133,7 @@ def after_model_callback(
             ai_profile=_ai_profile,
             content=Content(response=response_text),
             metadata=Metadata(
-            app_name="AURUM",
+            app_name=AIRS_APPNAME,
             ai_model=os.getenv("MODEL", "gemini-2.5-pro"),
             app_user=callback_context.state.get("user_id", "demo-user"),
     ),
