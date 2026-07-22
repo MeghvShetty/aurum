@@ -38,6 +38,9 @@ if AIRS_ENABLED:
     except Exception as e:
         logger.error(f"AIRS init failed: {e}. Defaulting to fail-open.")
         AIRS_ENABLED = False
+else:
+    alert= os.getenv("AIRS_ENABLED","__not_provided__")
+    logger.warning(f"AIRS not enabled via env, \"{alert}\"")
 
 def _extract_prompt(llm_request: LlmRequest) -> str:
     for content in reversed(llm_request.contents or []):
